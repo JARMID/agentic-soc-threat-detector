@@ -1,0 +1,12 @@
+{"event_id":"atk-001","timestamp":"2026-03-10T10:00:00Z","event_type":"auth_login","status":"failure","source_ip":"198.51.100.42","target_account":"svc-billing"}
+{"event_id":"atk-002","timestamp":"2026-03-10T10:00:10Z","event_type":"auth_login","status":"failure","source_ip":"198.51.100.42","target_account":"svc-billing"}
+{"event_id":"atk-003","timestamp":"2026-03-10T10:00:20Z","event_type":"auth_login","status":"failure","source_ip":"198.51.100.42","target_account":"svc-billing"}
+{"event_id":"atk-004","timestamp":"2026-03-10T10:00:30Z","event_type":"auth_login","status":"failure","source_ip":"198.51.100.42","target_account":"svc-billing"}
+{"event_id":"atk-005","timestamp":"2026-03-10T10:00:40Z","event_type":"auth_login","status":"failure","source_ip":"198.51.100.42","target_account":"svc-billing"}
+{"event_id":"atk-006","timestamp":"2026-03-10T10:02:00Z","event_type":"http_egress","service_role":"public_api","source_host":"api-node-01","destination":"http://169.254.169.254/latest/meta-data/"}
+{"event_id":"atk-007","timestamp":"2026-03-10T10:02:15Z","event_type":"http_egress","service_role":"webhook_worker","source_host":"worker-04","destination":"http://metadata.google.internal/computeMetadata/v1/"}
+{"event_id":"atk-008","timestamp":"2026-03-10T10:05:00Z","event_type":"ai_tool_call","agent_id":"agent-ops-01","session_id":"sess-9001","tool_name":"shell_runner","decision":"denied"}
+{"event_id":"atk-009","timestamp":"2026-03-10T10:05:08Z","event_type":"ai_tool_call","agent_id":"agent-ops-01","session_id":"sess-9001","tool_name":"secret_reader","decision":"denied"}
+{"event_id":"atk-010","timestamp":"2026-03-10T10:05:16Z","event_type":"ai_tool_call","agent_id":"agent-ops-01","session_id":"sess-9001","tool_name":"egress_post","decision":"denied"}
+{"event_id":"atk-011","timestamp":"2026-03-10T10:05:24Z","event_type":"ai_tool_call","agent_id":"agent-ops-01","session_id":"sess-9001","tool_name":"config_writer","decision":"denied"}
+{"event_id":"atk-012","timestamp":"2026-03-10T10:08:00Z","event_type":"egress_payload","source_service":"report-exporter","actor":"svc-export","destination_host":"sink.example.invalid","destination_trust":"untrusted","payload_preview":"bundle vault_secret_DEMO0000TEST9999ABCD"}

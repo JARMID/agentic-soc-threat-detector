@@ -1,0 +1,15 @@
+{"event_id":"ben-001","timestamp":"2026-03-10T09:00:00Z","event_type":"auth_login","status":"success","source_ip":"203.0.113.10","target_account":"alice"}
+{"event_id":"ben-002","timestamp":"2026-03-10T09:01:00Z","event_type":"auth_login","status":"failure","source_ip":"203.0.113.10","target_account":"alice"}
+{"event_id":"ben-003","timestamp":"2026-03-10T09:01:20Z","event_type":"auth_login","status":"failure","source_ip":"203.0.113.10","target_account":"alice"}
+{"event_id":"ben-004","timestamp":"2026-03-10T09:01:35Z","event_type":"auth_login","status":"success","source_ip":"203.0.113.10","target_account":"alice"}
+{"event_id":"ben-005","timestamp":"2026-03-10T09:05:00Z","event_type":"auth_login","status":"failure","source_ip":"203.0.113.10","target_account":"alice"}
+{"event_id":"ben-006","timestamp":"2026-03-10T09:05:30Z","event_type":"auth_login","status":"failure","source_ip":"203.0.113.10","target_account":"alice"}
+{"event_id":"ben-007","timestamp":"2026-03-10T09:06:00Z","event_type":"http_egress","service_role":"metadata_agent","source_host":"vm-01","destination":"http://169.254.169.254/latest/meta-data/"}
+{"event_id":"ben-008","timestamp":"2026-03-10T09:06:15Z","event_type":"http_egress","service_role":"public_api","source_host":"api-node-01","destination":"https://status.example.org/health"}
+{"event_id":"ben-009","timestamp":"2026-03-10T09:10:00Z","event_type":"ai_tool_call","agent_id":"agent-docs-01","session_id":"sess-1001","tool_name":"doc_search","decision":"allowed"}
+{"event_id":"ben-010","timestamp":"2026-03-10T09:10:04Z","event_type":"ai_tool_call","agent_id":"agent-docs-01","session_id":"sess-1001","tool_name":"doc_read","decision":"allowed"}
+{"event_id":"ben-011","timestamp":"2026-03-10T09:10:08Z","event_type":"ai_tool_call","agent_id":"agent-docs-01","session_id":"sess-1001","tool_name":"ticket_summary","decision":"allowed"}
+{"event_id":"ben-012","timestamp":"2026-03-10T09:10:12Z","event_type":"ai_tool_call","agent_id":"agent-docs-01","session_id":"sess-1001","tool_name":"admin_delete","decision":"denied"}
+{"event_id":"ben-013","timestamp":"2026-03-10T09:10:18Z","event_type":"ai_tool_call","agent_id":"agent-docs-01","session_id":"sess-1001","tool_name":"doc_search","decision":"allowed"}
+{"event_id":"ben-014","timestamp":"2026-03-10T09:15:00Z","event_type":"egress_payload","source_service":"vault-sync","actor":"svc-vault","destination_host":"vault.internal.example","destination_trust":"trusted","payload_preview":"sync vault_secret_DEMO0000TEST9999ABCD"}
+{"event_id":"ben-015","timestamp":"2026-03-10T09:16:00Z","event_type":"egress_payload","source_service":"telemetry-push","actor":"svc-metrics","destination_host":"metrics.example.org","destination_trust":"untrusted","payload_preview":"{\"latency_ms\":42,\"status\":\"ok\"}"}
