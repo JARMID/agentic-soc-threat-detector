@@ -14,6 +14,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from agentic_soc_threat_detector.models import Alert, DetectionRule, LogEvent
+from agentic_soc_threat_detector.validator import check_safe_regex
 
 
 def _normalize_timestamp(ts: datetime) -> datetime:
@@ -38,16 +39,15 @@ class DetectionEngine:
     """Evaluates single-event and sliding-window detection rules over telemetry streams."""
 
     def __init__(self, rules: Sequence[DetectionRule]) -> None:
-        self._compiled_rules: list[CompiledRule] = [
-            CompiledRule(
-                rule=rule,
-                regex_patterns={
-                    field_name: re.compile(pattern)
-                    for field_name, pattern in rule.match.regex.items()
-                },
-            )
-            for rule in rules
-        ]
+        self._compiled_rules: list[CompiledRule] = []
+        for rule in rules:
+            compiled_map: dict[str, re.Pattern[str]] = {}
+            for field_name, pattern in rule.match.regex.items():
+                issue = check_safe_regex(pattern)
+                if issue:
+                    raise ValueError(f"Unsafe regex in rule '{rule.id}' ({field_name}): {issue}")
+                compiled_map[field_name] = re.compile(pattern)
+            self._compiled_rules.append(CompiledRule(rule=rule, regex_patterns=compiled_map))
         self._windows: dict[WindowKey, deque[WindowEntry]] = defaultdict(deque)
 
     def reset(self) -> None:

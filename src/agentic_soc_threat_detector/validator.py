@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import re._parser as re_parser
 from pathlib import Path
 from typing import Any
 
@@ -12,9 +13,56 @@ from pydantic import ValidationError
 from agentic_soc_threat_detector.models import DetectionRule, ValidationIssue, ValidationReport
 
 MITRE_ID_PATTERN = re.compile(r"^(?:T\d{4}|AML\.T\d{4})$")
-NESTED_QUANTIFIER_PATTERN = re.compile(r"\([^)]*[+*][^)]*\)[+*?{]")
 BACKREFERENCE_PATTERN = re.compile(r"\\[1-9]")
 MAX_REGEX_LENGTH = 256
+
+
+def _walk_regex_ast(nodes: Any, *, inside_repeat: bool = False) -> str | None:
+    """Recursively inspect parsed regex AST nodes for nested quantifiers and backrefs."""
+    repeat_ops = (
+        re_parser.MAX_REPEAT,
+        re_parser.MIN_REPEAT,
+        re_parser.POSSESSIVE_REPEAT,
+    )
+    for op, av in nodes:
+        if op in (re_parser.GROUPREF, re_parser.GROUPREF_EXISTS):
+            return "Regex pattern contains backreferences, which are disallowed."
+        if op in repeat_ops:
+            min_r, max_r, subpattern = av
+            is_multi = max_r == re_parser.MAXREPEAT or max_r > 1
+            is_variable = min_r != max_r
+            if inside_repeat and (is_multi or is_variable):
+                return "Regex pattern contains nested quantifiers with ReDoS risk."
+            reason = _walk_regex_ast(
+                subpattern,
+                inside_repeat=(inside_repeat or is_multi or is_variable),
+            )
+            if reason:
+                return reason
+            continue
+        if op == re_parser.ATOMIC_GROUP:
+            reason = _walk_regex_ast(av, inside_repeat=inside_repeat)
+            if reason:
+                return reason
+            continue
+        if op == re_parser.SUBPATTERN:
+            reason = _walk_regex_ast(av[3], inside_repeat=inside_repeat)
+            if reason:
+                return reason
+            continue
+        if op == re_parser.BRANCH:
+            if inside_repeat and len(av[1]) > 1:
+                return "Regex pattern contains repeated alternation with ReDoS risk."
+            for branch in av[1]:
+                reason = _walk_regex_ast(branch, inside_repeat=inside_repeat)
+                if reason:
+                    return reason
+            continue
+        if op in (re_parser.ASSERT, re_parser.ASSERT_NOT):
+            reason = _walk_regex_ast(av[1], inside_repeat=inside_repeat)
+            if reason:
+                return reason
+    return None
 
 
 def check_safe_regex(pattern: str) -> str | None:
@@ -23,11 +71,13 @@ def check_safe_regex(pattern: str) -> str | None:
         return "Regex pattern must not be empty."
     if len(pattern) > MAX_REGEX_LENGTH:
         return f"Regex pattern exceeds max length of {MAX_REGEX_LENGTH} characters."
-    if NESTED_QUANTIFIER_PATTERN.search(pattern):
-        return "Regex pattern contains nested quantifiers with ReDoS risk."
     if BACKREFERENCE_PATTERN.search(pattern):
         return "Regex pattern contains backreferences, which are disallowed."
     try:
+        parsed = re_parser.parse(pattern)
+        ast_issue = _walk_regex_ast(parsed)
+        if ast_issue:
+            return ast_issue
         re.compile(pattern)
     except re.error as exc:
         return f"Invalid regex syntax: {exc}"
