@@ -1,0 +1,8 @@
+`comment("Rule: auth_brute_force | Tactic: Credential Access | MITRE: T1110")`
+`comment("Alert on 5 or more failed logins from one source IP against one account in 2 minutes")`
+index=auth_logs event_type="auth_login" status="failure"
+| bin _time span=2m
+| stats count AS failed_attempts, earliest(_time) AS first_seen, latest(_time) AS last_seen BY _time, source_ip, target_account
+| where failed_attempts >= 5
+| eval mitre_attack="T1110", tactic="Credential Access", severity="high", rule_id="auth_brute_force"
+| table _time, rule_id, severity, tactic, mitre_attack, source_ip, target_account, failed_attempts, first_seen, last_seen

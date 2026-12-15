@@ -1,0 +1,9 @@
+`comment("Rule: cloud_ssrf_metadata_probe | Tactic: Credential Access | MITRE: T1552")`
+`comment("Alert on non-agent workload egress targeting cloud instance metadata endpoints")`
+index=cloud_proxy event_type="http_egress" service_role!="metadata_agent"
+| where match(destination, "(169\\.254\\.169\\.254|metadata\\.google\\.internal)")
+| bin _time span=5m
+| stats count AS probe_count, values(destination) AS destinations BY _time, source_host, service_role
+| where probe_count >= 1
+| eval mitre_attack="T1552", tactic="Credential Access", severity="critical", rule_id="cloud_ssrf_metadata_probe"
+| table _time, rule_id, severity, tactic, mitre_attack, source_host, service_role, probe_count, destinations

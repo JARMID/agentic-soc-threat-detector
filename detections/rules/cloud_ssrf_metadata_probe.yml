@@ -1,0 +1,19 @@
+id: cloud_ssrf_metadata_probe
+title: Cloud metadata service egress probe
+severity: critical
+tactic: Credential Access
+mitre_attack: T1552
+description: Detects untrusted application egress targeting cloud instance metadata endpoints to retrieve temporary credentials.
+match:
+  equals:
+    event_type: http_egress
+  not_equals:
+    service_role: metadata_agent
+  regex:
+    destination: "(?:169\\.254\\.169\\.254|metadata\\.google\\.internal)"
+threshold: 1
+false_positives:
+  - Authorized host bootstrap scripts running outside the metadata_agent role.
+response_playbook:
+  - Isolate the originating workload and enforce IMDSv2 or metadata header policies.
+  - Revoke temporary instance credentials issued during the request window.

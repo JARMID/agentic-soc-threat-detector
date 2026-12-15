@@ -1,0 +1,14 @@
+// Rule: auth_brute_force | Tactic: Credential Access | MITRE: T1110
+// Detect 5 or more failed sign-ins from one IP against one account within 2 minutes.
+SigninLogs
+| where TimeGenerated >= ago(1h)
+| where ResultType != "0"
+| summarize FailedAttempts = count(), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+    by IPAddress, UserPrincipalName, WindowStart = bin(TimeGenerated, 2m)
+| where FailedAttempts >= 5
+| extend
+    RuleId = "auth_brute_force",
+    Severity = "high",
+    Tactic = "Credential Access",
+    MitreAttack = "T1110"
+| project WindowStart, RuleId, Severity, Tactic, MitreAttack, IPAddress, UserPrincipalName, FailedAttempts, FirstSeen, LastSeen

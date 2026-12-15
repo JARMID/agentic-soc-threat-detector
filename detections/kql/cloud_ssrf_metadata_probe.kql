@@ -1,0 +1,15 @@
+// Rule: cloud_ssrf_metadata_probe | Tactic: Credential Access | MITRE: T1552
+// Detect non-agent workload network egress to cloud instance metadata endpoints.
+DeviceNetworkEvents
+| where Timestamp >= ago(1h)
+| where InitiatingProcessFileName !~ "metadata_agent"
+| where RemoteIP == "169.254.169.254" or RemoteUrl has "metadata.google.internal"
+| summarize ProbeCount = count(), Targets = make_set(RemoteUrl)
+    by DeviceName, InitiatingProcessFileName, RemoteIP, WindowStart = bin(Timestamp, 5m)
+| where ProbeCount >= 1
+| extend
+    RuleId = "cloud_ssrf_metadata_probe",
+    Severity = "critical",
+    Tactic = "Credential Access",
+    MitreAttack = "T1552"
+| project WindowStart, RuleId, Severity, Tactic, MitreAttack, DeviceName, InitiatingProcessFileName, RemoteIP, ProbeCount, Targets

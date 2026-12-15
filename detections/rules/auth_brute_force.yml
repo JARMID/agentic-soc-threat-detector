@@ -1,0 +1,21 @@
+id: auth_brute_force
+title: Repeated authentication failure burst
+severity: high
+tactic: Credential Access
+mitre_attack: T1110
+description: Detects repeated failed sign-in attempts from one source IP against a single account inside a short window.
+match:
+  equals:
+    event_type: auth_login
+    status: failure
+threshold: 5
+window_seconds: 120
+group_by:
+  - source_ip
+  - target_account
+false_positives:
+  - Cached stale credentials on a misconfigured service client.
+  - Automated integration tests hitting an auth endpoint with invalid test tokens.
+response_playbook:
+  - Block or rate-limit the source IP at the edge gateway.
+  - Reset or rotate credentials for the targeted account and verify active sessions.

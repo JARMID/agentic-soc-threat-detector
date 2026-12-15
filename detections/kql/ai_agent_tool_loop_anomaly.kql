@@ -1,0 +1,14 @@
+// Rule: ai_agent_tool_loop_anomaly | Tactic: Execution | MITRE: AML.T0051
+// Detect an AI agent session triggering 4 or more denied tool calls within 1 minute.
+CustomAITelemetry_CL
+| where TimeGenerated >= ago(1h)
+| where EventType_s == "ai_tool_call" and Decision_s == "denied"
+| summarize DeniedCalls = count(), DeniedTools = make_set(ToolName_s)
+    by AgentId_s, SessionId_s, WindowStart = bin(TimeGenerated, 1m)
+| where DeniedCalls >= 4
+| extend
+    RuleId = "ai_agent_tool_loop_anomaly",
+    Severity = "high",
+    Tactic = "Execution",
+    MitreAttack = "AML.T0051"
+| project WindowStart, RuleId, Severity, Tactic, MitreAttack, AgentId_s, SessionId_s, DeniedCalls, DeniedTools

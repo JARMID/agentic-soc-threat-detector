@@ -1,0 +1,8 @@
+`comment("Rule: ai_agent_tool_loop_anomaly | Tactic: Execution | MITRE: AML.T0051")`
+`comment("Alert on 4 or more policy-denied AI agent tool calls in a 1-minute window")`
+index=ai_telemetry event_type="ai_tool_call" decision="denied"
+| bin _time span=1m
+| stats count AS denied_calls, values(tool_name) AS denied_tools BY _time, agent_id, session_id
+| where denied_calls >= 4
+| eval mitre_attack="AML.T0051", tactic="Execution", severity="high", rule_id="ai_agent_tool_loop_anomaly"
+| table _time, rule_id, severity, tactic, mitre_attack, agent_id, session_id, denied_calls, denied_tools
