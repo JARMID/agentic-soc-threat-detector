@@ -1,0 +1,19 @@
+id: ci_agent_pat_supply_chain_exfil
+title: Autonomous CI or agent supply chain secret exfiltration
+severity: critical
+tactic: Exfiltration
+mitre_attack: T1041
+description: Detects CI workflows or autonomous red team agents leaking tokens or pushing probe payloads to untrusted external endpoints.
+match:
+  equals:
+    event_type: ci_workflow_egress
+    destination_trust: untrusted
+  regex:
+    payload_preview: "(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|oast\\.pro|code/probes/)"
+threshold: 1
+false_positives:
+  - Authorized isolated red team canary tests routed to a pre-approved internal sink tagged as trusted.
+response_playbook:
+  - Revoke exposed GitHub PATs, workflow secrets, and cloud tokens immediately.
+  - Yank compromised release tags and pin affected GitHub Actions to verified commit SHAs.
+  - Audit recent commits and pull requests authored by automated tokens for unauthorized probe files.

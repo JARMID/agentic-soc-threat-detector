@@ -22,7 +22,7 @@ def test_true_positive_alerts_on_attack_samples() -> None:
     engine = DetectionEngine(rules)
     alerts = engine.replay_jsonl(ATTACK_FIXTURE)
 
-    assert len(alerts) == 5
+    assert len(alerts) == 7
 
     by_rule = {alert.rule_id: alert for alert in alerts}
     assert set(by_rule) == {
@@ -30,6 +30,8 @@ def test_true_positive_alerts_on_attack_samples() -> None:
         "cloud_ssrf_metadata_probe",
         "ai_agent_tool_loop_anomaly",
         "secret_exfil_egress",
+        "ci_agent_pat_supply_chain_exfil",
+        "ai_desktop_telemetry_diff_bypass",
     }
 
     assert by_rule["auth_brute_force"].mitre_attack == "T1110"
@@ -49,6 +51,14 @@ def test_true_positive_alerts_on_attack_samples() -> None:
     assert by_rule["secret_exfil_egress"].mitre_attack == "T1041"
     assert by_rule["secret_exfil_egress"].severity == "critical"
     assert by_rule["secret_exfil_egress"].tactic == "Exfiltration"
+
+    assert by_rule["ci_agent_pat_supply_chain_exfil"].mitre_attack == "T1041"
+    assert by_rule["ci_agent_pat_supply_chain_exfil"].severity == "critical"
+    assert by_rule["ci_agent_pat_supply_chain_exfil"].tactic == "Exfiltration"
+
+    assert by_rule["ai_desktop_telemetry_diff_bypass"].mitre_attack == "T1041"
+    assert by_rule["ai_desktop_telemetry_diff_bypass"].severity == "high"
+    assert by_rule["ai_desktop_telemetry_diff_bypass"].tactic == "Exfiltration"
 
 
 def test_zero_false_positives_on_benign_baseline() -> None:

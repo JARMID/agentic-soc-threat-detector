@@ -1,0 +1,17 @@
+// Rule: ci_agent_pat_supply_chain_exfil | Tactic: Exfiltration | MITRE: T1041
+// Detect CI workflows or autonomous agents leaking tokens or probe payloads to untrusted hosts.
+CloudAppEvents
+| where Timestamp >= ago(1h)
+| where ActionType == "ci_workflow_egress"
+| extend DestinationTrust = tostring(RawEventData.destination_trust), PayloadPreview = tostring(RawEventData.payload_preview)
+| where DestinationTrust == "untrusted"
+| where PayloadPreview matches regex @"(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|oast\.pro|code/probes/)"
+| summarize ExfilEvents = count(), Destinations = make_set(tostring(RawEventData.destination_host))
+    by AccountDisplayName, Application, WindowStart = bin(Timestamp, 5m)
+| where ExfilEvents >= 1
+| extend
+    RuleId = "ci_agent_pat_supply_chain_exfil",
+    Severity = "critical",
+    Tactic = "Exfiltration",
+    MitreAttack = "T1041"
+| project WindowStart, RuleId, Severity, Tactic, MitreAttack, AccountDisplayName, Application, ExfilEvents, Destinations

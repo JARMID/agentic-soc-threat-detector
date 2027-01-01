@@ -39,7 +39,7 @@ def _sample_rule_dict(rule_id: str = "sample_rule") -> dict:
 def test_repo_rules_pass_full_validation_and_siem_parity() -> None:
     report = validate_rules_directory(RULES_DIR, SPLUNK_DIR, KQL_DIR)
     assert report.valid is True
-    assert report.rules_checked == 4
+    assert report.rules_checked == 6
     assert report.issues == []
 
     for rule_file in sorted(RULES_DIR.glob("*.yml")):

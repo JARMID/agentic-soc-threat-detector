@@ -1,0 +1,9 @@
+`comment("Rule: ci_agent_pat_supply_chain_exfil | Tactic: Exfiltration | MITRE: T1041")`
+`comment("Alert on CI workflows or autonomous agents leaking GitHub tokens or pushing probe payloads to untrusted hosts")`
+index=ci_audit event_type="ci_workflow_egress" destination_trust="untrusted"
+| where match(payload_preview, "(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|oast\\.pro|code/probes/)")
+| bin _time span=5m
+| stats count AS exfil_events, values(destination_host) AS destinations BY _time, repository, actor
+| where exfil_events >= 1
+| eval mitre_attack="T1041", tactic="Exfiltration", severity="critical", rule_id="ci_agent_pat_supply_chain_exfil"
+| table _time, rule_id, severity, tactic, mitre_attack, repository, actor, exfil_events, destinations

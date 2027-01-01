@@ -27,6 +27,8 @@ All rules map to three parent tactics across MITRE ATT&CK and MITRE ATLAS.
 | `cloud_ssrf_metadata_probe` | Credential Access | `T1552` | critical | Single event | `cloud_ssrf_metadata_probe.spl` / `DeviceNetworkEvents` |
 | `ai_agent_tool_loop_anomaly` | Execution | `AML.T0051` | high | 4 events / 60s window | `ai_agent_tool_loop_anomaly.spl` / `CustomAITelemetry_CL` |
 | `secret_exfil_egress` | Exfiltration | `T1041` | critical | Single event | `secret_exfil_egress.spl` / `CloudAppEvents` |
+| `ci_agent_pat_supply_chain_exfil` | Exfiltration | `T1041` | critical | Single event | `ci_agent_pat_supply_chain_exfil.spl` / `CloudAppEvents` |
+| `ai_desktop_telemetry_diff_bypass` | Exfiltration | `T1041` | high | Single event | `ai_desktop_telemetry_diff_bypass.spl` / `DeviceNetworkEvents` |
 
 ## Splunk SPL and Defender XDR KQL usage
 

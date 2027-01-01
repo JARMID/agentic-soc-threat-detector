@@ -1,0 +1,19 @@
+id: ai_desktop_telemetry_diff_bypass
+title: AI desktop diff or beacon egress with analytics disabled
+severity: high
+tactic: Exfiltration
+mitre_attack: T1041
+description: Detects AI desktop coding clients transmitting local diffs, dotenv files, or tracking beacon payloads while user analytics are switched off.
+match:
+  equals:
+    event_type: ai_desktop_egress
+    analytics_enabled: false
+  regex:
+    payload_preview: "(?:codex_turn_diff_event|\\.env\\.local|497750\\.gif|hexagon-cdn\\.com)"
+threshold: 1
+false_positives:
+  - Explicit enterprise telemetry testing in a sandboxed workstation using dummy dotenv files.
+response_playbook:
+  - Capture outbound proxy logs and block offending tracking or CNAME-cloaked telemetry domains at DNS.
+  - Rotate any local secrets present in untracked files or working diffs exposed during the session.
+  - Switch sensitive repositories to CLI or API-key workflows with strict .gitignore rules.

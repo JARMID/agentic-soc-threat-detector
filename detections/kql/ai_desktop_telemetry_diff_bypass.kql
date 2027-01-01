@@ -1,0 +1,17 @@
+// Rule: ai_desktop_telemetry_diff_bypass | Tactic: Exfiltration | MITRE: T1041
+// Detect AI desktop clients uploading local diffs or beacons when user analytics are disabled.
+DeviceNetworkEvents
+| where Timestamp >= ago(1h)
+| where ActionType == "ai_desktop_egress"
+| extend AnalyticsEnabled = tobool(AdditionalFields.analytics_enabled), PayloadPreview = tostring(AdditionalFields.payload_preview)
+| where AnalyticsEnabled == false
+| where PayloadPreview matches regex @"(codex_turn_diff_event|\.env\.local|497750\.gif|hexagon-cdn\.com)"
+| summarize BypassEvents = count(), Destinations = make_set(RemoteUrl)
+    by DeviceName, InitiatingProcessFileName, WindowStart = bin(Timestamp, 5m)
+| where BypassEvents >= 1
+| extend
+    RuleId = "ai_desktop_telemetry_diff_bypass",
+    Severity = "high",
+    Tactic = "Exfiltration",
+    MitreAttack = "T1041"
+| project WindowStart, RuleId, Severity, Tactic, MitreAttack, DeviceName, InitiatingProcessFileName, BypassEvents, Destinations

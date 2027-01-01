@@ -22,14 +22,14 @@ def test_cli_validate_text_and_json(capsys: pytest.CaptureFixture[str]) -> None:
     code = main(["validate", "--rules", str(RULES_DIR)])
     captured = capsys.readouterr()
     assert code == 0
-    assert "Validation PASS: checked 4 rule(s)." in captured.out
+    assert "Validation PASS: checked 6 rule(s)." in captured.out
 
     code_json = main(["validate", "--rules", str(RULES_DIR), "--json"])
     captured_json = capsys.readouterr()
     assert code_json == 0
     payload = json.loads(captured_json.out)
     assert payload["valid"] is True
-    assert payload["rules_checked"] == 4
+    assert payload["rules_checked"] == 6
     assert payload["issues"] == []
 
 
@@ -56,14 +56,16 @@ def test_cli_replay_json_and_text_outputs(capsys: pytest.CaptureFixture[str]) ->
     captured = capsys.readouterr()
     assert code == 0
     payload = json.loads(captured.out)
-    assert payload["rules_loaded"] == 4
-    assert payload["alerts_count"] == 5
+    assert payload["rules_loaded"] == 6
+    assert payload["alerts_count"] == 7
     rule_ids = {item["rule_id"] for item in payload["alerts"]}
     assert rule_ids == {
         "auth_brute_force",
         "cloud_ssrf_metadata_probe",
         "ai_agent_tool_loop_anomaly",
         "secret_exfil_egress",
+        "ci_agent_pat_supply_chain_exfil",
+        "ai_desktop_telemetry_diff_bypass",
     }
 
     code_text = main(
@@ -77,7 +79,7 @@ def test_cli_replay_json_and_text_outputs(capsys: pytest.CaptureFixture[str]) ->
     )
     captured_text = capsys.readouterr()
     assert code_text == 0
-    assert "5 alert(s)" in captured_text.out
+    assert "7 alert(s)" in captured_text.out
 
 
 def test_cli_replay_fail_on_alert_and_error_handling(
@@ -157,4 +159,4 @@ def test_cli_module_execution_subprocess() -> None:
     assert result.returncode == 0
     data = json.loads(result.stdout)
     assert data["valid"] is True
-    assert data["rules_checked"] == 4
+    assert data["rules_checked"] == 6

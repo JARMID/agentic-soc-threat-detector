@@ -1,0 +1,9 @@
+`comment("Rule: ai_desktop_telemetry_diff_bypass | Tactic: Exfiltration | MITRE: T1041")`
+`comment("Alert on AI desktop clients uploading local diffs, .env.local, or CNAME-cloaked beacons with analytics disabled")`
+index=endpoint_egress event_type="ai_desktop_egress" analytics_enabled="false"
+| where match(payload_preview, "(codex_turn_diff_event|\\.env\\.local|497750\\.gif|hexagon-cdn\\.com)")
+| bin _time span=5m
+| stats count AS bypass_events, values(destination_host) AS destinations BY _time, source_host, client_app
+| where bypass_events >= 1
+| eval mitre_attack="T1041", tactic="Exfiltration", severity="high", rule_id="ai_desktop_telemetry_diff_bypass"
+| table _time, rule_id, severity, tactic, mitre_attack, source_host, client_app, bypass_events, destinations
