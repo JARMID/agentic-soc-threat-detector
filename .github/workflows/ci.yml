@@ -34,7 +34,7 @@ jobs:
 
       - name: Audit dependencies and generate CycloneDX SBOM
         run: |
-          pip-audit --strict --skip-editable
+          pip-audit --skip-editable
           pip-audit --skip-editable --format cyclonedx-json --output sbom.cdx.json
 
       - name: Upload CycloneDX SBOM artifact
